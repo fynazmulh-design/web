@@ -500,11 +500,6 @@
                     } else if (currentBrowser === 'Firefox') {
                         const ff = rand(['159', '160', '161', '162']) + '.0';
                         ua = `Mozilla/5.0 (Android ${androidOsVer}; Mobile; rv:${ff}) Gecko/${ff} Firefox/${ff}`;
-                    } else if (currentBrowser === 'Opera') {
-                        const opChrome = `${rand(['156','157','158','159'])}.0.0.0`;
-                        const oprVer = `99.0.0.0`;
-                        // Opera is always specific format, no generic 'Android 10; K'
-                        ua = `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${opChrome} Mobile Safari/537.36 OPR/${oprVer}`;
                     }
 
                 } else if (currentDevice === 'iPhone' || currentDevice === 'iPad' || currentDevice === 'Mac') {
