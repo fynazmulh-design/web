@@ -482,7 +482,7 @@
                     
                     if (currentBrowser === 'Chrome') {
                         const chromeV = rand(['156', '157', '158', '159']);
-                        const chromeFull = isGeneric ? `${chromeV}.0.8154.107` : `${chromeV}.0.${randInt(7500,8100)}.${randInt(10,150)}`;
+                        const chromeFull = isGeneric ? `${chromeV}.0.0.0` : `${chromeV}.0.${randInt(7500,8100)}.${randInt(10,150)}`;
                         if (isGeneric) {
                             ua = `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeFull} Mobile Safari/537.36`;
                         } else {
@@ -498,10 +498,10 @@
                             ua = `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${edgeV} Mobile Safari/537.36 EdgA/${edgeV}`;
                         }
                     } else if (currentBrowser === 'Firefox') {
-                        const ff = rand(['153', '154', '155', '156']) + '.0';
+                        const ff = rand(['159', '160', '161', '162']) + '.0';
                         ua = `Mozilla/5.0 (Android ${androidOsVer}; Mobile; rv:${ff}) Gecko/${ff} Firefox/${ff}`;
                     } else if (currentBrowser === 'Opera') {
-                        const opChrome = `${rand(['152','153','154','155'])}.0.${randInt(7500,8500)}.${randInt(10,99)}`;
+                        const opChrome = `${rand(['152','153','154','156'])}.0.${randInt(7500,8500)}.${randInt(10,99)}`;
                         const oprVer = `99.6.${randInt(2000,2999)}.${randInt(1000,3999)}`;
                         // Opera is always specific format, no generic 'Android 10; K'
                         ua = `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${opChrome} Mobile Safari/537.36 OPR/${oprVer}`;
@@ -537,17 +537,17 @@
 
                 } else if (currentDevice === 'Windows') {
                     const base = `Windows NT 10.0; Win64; x64`;
-                    const winVer = rand(['152', '153', '154', '155']) + '.0.0.0'; 
+                    const winVer = rand(['156', '157', '158', '159']) + '.0.0.0'; 
                     
                     if (currentBrowser === 'Chrome' || currentBrowser === 'Safari') {
                         ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36`;
                     } else if (currentBrowser === 'Edge') {
                         ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36 Edg/${winVer}`;
                     } else if (currentBrowser === 'Firefox') {
-                        const ff = rand(['154', '155', '156', '157']) + '.0';
+                        const ff = rand(['159', '160', '161', '162']) + '.0';
                         ua = `Mozilla/5.0 (${base}; rv:${ff}) Gecko/20100101 Firefox/${ff}`;
                     } else if (currentBrowser === 'Opera') {
-                        ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36 OPR/136.0.0.0`;
+                        ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36 OPR/142.0.0.0`;
                     }
                 }
 
@@ -564,7 +564,7 @@
                         let androidOsVer = rand(ANDROID_VERSIONS);
                         let build = generateAndroidBuild(); 
                         
-                        const cv = `${rand(['152','153','154','155'])}.0.${randInt(7500,8100)}.${randInt(10,150)}`;
+                        const cv = `${rand(['156','157','158','159'])}.0.${randInt(7500,8100)}.${randInt(10,150)}`;
                         ua = `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw} Build/${build}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/${cv} Mobile Safari/537.36`;
                         
                         if (inapp === 'Facebook') {
