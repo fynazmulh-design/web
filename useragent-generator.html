@@ -482,7 +482,7 @@
                     
                     if (currentBrowser === 'Chrome') {
                         const chromeV = rand(['156', '157', '158', '159']);
-                        const chromeFull = isGeneric ? `${chromeV}.0.0.0` : `${chromeV}.0.${randInt(7500,8100)}.${randInt(10,150)}`;
+                        const chromeFull = isGeneric ? `${chromeV}.0.0.0` : `${chromeV}.0.${randInt(0)}.${randInt(0)}`;
                         if (isGeneric) {
                             ua = `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeFull} Mobile Safari/537.36`;
                         } else {
