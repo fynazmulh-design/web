@@ -1,55 +1,460 @@
-function escapeHtml(str) {
-            return str
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
+<script>
+    (function() {
+        const user = JSON.parse(localStorage.getItem('proToolsUser'));
+        const now = new Date().getTime();
+
+        if (!user || !user.isLoggedIn) {
+            alert(" Please login to access premium tools!");
+            window.location.replace("index.html");
+        } else if (!user.plan || user.plan === 'Free') {
+            alert(" Access Denied! Please enter a VIP code to unlock this tool.");
+            window.location.replace("index.html"); 
+        } else if (user.expiry && now > user.expiry) {
+            alert(" Your premium access has expired! Please renew.");
+            window.location.replace("index.html");
+        }
+    })();
+</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USER-AGENT GENERATOR</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                    colors: { 
+                        brandBg: '#020617', 
+                        brandSurface: '#0f172a', 
+                        brandAccent: '#10b981', 
+                        brandSecondary: '#3b82f6' 
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { 
+            background: radial-gradient(circle at top left, #0f172a, #020617 40%, #020617);
+            background-attachment: fixed;
+            color: #f8fafc !important; 
+            margin:0; 
+            overflow-x: hidden; 
+        }
+        
+        .glass-panel { 
+            background: rgba(15, 23, 42, 0.75); 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(16, 185, 129, 0.15); 
+            border-radius: 24px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05); 
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; opacity: 0.5; }
+        ::-webkit-scrollbar-thumb:hover { background: #34d399; }
+
+        .ua-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; margin-bottom: 24px; }
+        .ua-option { display: none; }
+        .ua-label { 
+            padding: 8px 18px; 
+            background: rgba(15, 23, 42, 0.8); 
+            border: 1px solid #1e293b; 
+            border-radius: 24px; 
+            cursor: pointer; 
+            font-size: 12.5px; 
+            font-weight: 600; 
+            color: #94a3b8; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+        }
+        .ua-label:hover { 
+            border-color: #3b82f6; 
+            color: #e2e8f0; 
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+        
+        .ua-option:checked + .ua-label {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(59, 130, 246, 0.15));
+            border-color: #10b981;
+            color: #34d399;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
         }
 
-        function buildInAppSuffix(inapp, currentDevice, geoValue, geoUnder) {
-            const fbVer = currentDevice === 'iPhone' || currentDevice === 'iPad'
-                ? APP_VERSIONS.Facebook_iOS
-                : APP_VERSIONS.Facebook_Android;
-            const liVer = currentDevice === 'iPhone' || currentDevice === 'iPad'
-                ? APP_VERSIONS.LinkedIn_iOS
-                : APP_VERSIONS.LinkedIn_Android;
+        .ua-list-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+        .ua-list-item:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.03);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1);
+        }
+        @media (min-width: 768px) {
+            .ua-list-item { flex-direction: row; align-items: center; justify-content: space-between; }
+        }
 
-            switch (inapp) {
-                case 'Facebook':
-                    return ` [FBAN/FB4A;FBAV/${fbVer};FBBV/${randInt(400000000, 799999999)};FBDM/{density=3.0,width=1080,height=2400};FBLC/${geoUnder};FBCR/;FBMF/samsung;FBBD/samsung;FBPN/com.facebook.katana;FBDV/SM-S938B;FBSV/15;FBOP/1;FBCA/arm64-v8a:;]`;
-                case 'Instagram':
-                    return ` Instagram ${APP_VERSIONS.Instagram} Android (35/15; 480dpi; 1080x2400; samsung; SM-S938B; dm3q; qcom; ${geoUnder}; ${randInt(500000000, 700000000)})`;
-                case 'TikTok':
-                    return ` musical_ly_${APP_VERSIONS.TikTok} JsSdk/2.0 NetType/WIFI Channel/googleplay AppName/trill OS/${currentDevice === 'Android' ? 'android' : 'ios'} Bytevc1/1`;
-                case 'Twitter':
-                    return ` TwitterAndroid/${APP_VERSIONS.Twitter} (${randInt(34, 36)}/${randInt(14, 16)})`;
-                case 'LinkedIn':
-                    return ` LinkedInApp/${liVer}`;
-                case 'Snapchat':
-                    return ` Snapchat/${APP_VERSIONS.Snapchat} (${currentDevice}; ${geoValue}; gzip)`;
-                case 'Telegram':
-                    return ` Telegram-Android/${APP_VERSIONS.Telegram}`;
-                default:
-                    return '';
+        @keyframes gradient-x {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-gradient-x {
+            background-size: 200% 200%;
+            animation: gradient-x 4s ease infinite;
+        }
+        
+        @keyframes fade-up {
+            0% { opacity: 0; transform: translateY(15px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-fade-up {
+            animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="pt-[90px] pb-10 px-4 md:px-6 flex flex-col lg:flex-row gap-6 max-w-[1600px] mx-auto min-h-screen relative">
+
+    <nav class="fixed top-0 left-0 w-full h-[75px] z-50 px-6 flex justify-between items-center bg-[#020617]/70 backdrop-blur-xl border-b border-white/10">
+        <div class="flex items-center gap-4">
+            <button onclick="window.location.href='index.html?dashboard=true'" class="text-slate-400 hover:text-white transition mr-2 bg-slate-800/50 hover:bg-emerald-600 p-2.5 rounded-full border border-white/5">
+                <i class="ph-bold ph-arrow-left text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-emerald-400 to-blue-500 rounded-xl shadow-[0_0_15px_rgba(16,185,129,0.4)] hidden sm:flex">
+                    <i class="ph-bold ph-mask-happy text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-base md:text-lg font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 leading-none block tracking-tight">USER-AGENT GENERATOR</span>
+                </div>
+            </div>
+        </div>
+        <div class="hidden sm:flex text-xs font-bold text-slate-300 gap-5 bg-slate-900 border border-emerald-500/30 px-4 py-2 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.1)]">
+            <span class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-emerald-400 text-sm"></i> TODAY UPDATE</span>
+            <span class="flex items-center gap-1.5"><i class="ph-fill ph-shield-check text-blue-400 text-sm"></i> 100% REAL</span>
+        </div>
+    </nav>
+
+    <div class="w-full lg:w-[45%] glass-panel p-6 md:p-8 h-fit border-t-4 border-t-emerald-500 relative overflow-hidden">
+        
+        <div class="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+        <div>
+            <h3 class="text-[11px] font-bold text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-1"><i class="ph-fill ph-device-mobile text-blue-400 text-lg"></i> OPERATING SYSTEM</h3>
+            <div class="ua-grid">
+                <input type="radio" name="device" id="dev_random_mix" value="Random Mix" class="ua-option" checked onchange="updateUI()">
+                <label for="dev_random_mix" class="ua-label"><i class="ph-fill ph-shuffle"></i> Random Mix</label>
+
+                <input type="radio" name="device" id="dev_android" value="Android" class="ua-option" onchange="updateUI()">
+                <label for="dev_android" class="ua-label"><i class="ph-fill ph-android-logo"></i> Android</label>
+
+                <input type="radio" name="device" id="dev_iphone" value="iPhone" class="ua-option" onchange="updateUI()">
+                <label for="dev_iphone" class="ua-label"><i class="ph-fill ph-apple-logo"></i> iPhone</label>
+                
+                <input type="radio" name="device" id="dev_ipad" value="iPad" class="ua-option" onchange="updateUI()">
+                <label for="dev_ipad" class="ua-label"><i class="ph-fill ph-device-tablet"></i> iPad</label>
+                
+                <input type="radio" name="device" id="dev_windows" value="Windows" class="ua-option" onchange="updateUI()">
+                <label for="dev_windows" class="ua-label"><i class="ph-fill ph-windows-logo"></i> Windows</label>
+
+                <input type="radio" name="device" id="dev_mac" value="Mac" class="ua-option" onchange="updateUI()">
+                <label for="dev_mac" class="ua-label"><i class="ph-fill ph-desktop"></i> MacOS</label>
+            </div>
+        </div>
+
+        <div id="brandSection">
+            <h3 class="text-[11px] font-bold text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-1 mt-4"><i class="ph-fill ph-cpu text-orange-400 text-lg"></i> ANDROID BRAND</h3>
+            <div class="ua-grid">
+                <input type="radio" name="brand" id="brd_random" value="Random" class="ua-option" checked>
+                <label for="brd_random" class="ua-label">Random Mix</label>
+
+                <input type="radio" name="brand" id="brd_samsung" value="Samsung" class="ua-option">
+                <label for="brd_samsung" class="ua-label">Samsung</label>
+
+                <input type="radio" name="brand" id="brd_pixel" value="Google" class="ua-option">
+                <label for="brd_pixel" class="ua-label">Google Pixel</label>
+
+                <input type="radio" name="brand" id="brd_moto" value="Motorola" class="ua-option">
+                <label for="brd_moto" class="ua-label">Motorola</label>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-[11px] font-bold text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-1 mt-4"><i class="ph-fill ph-browser text-emerald-400 text-lg"></i> BASE BROWSER</h3>
+            <div class="ua-grid">
+                <input type="radio" name="browser" id="br_auto" value="Base OS" class="ua-option" checked>
+                <label for="br_auto" class="ua-label" id="lbl_br_auto"><i class="ph-fill ph-magic-wand"></i> Base OS</label>
+
+                <input type="radio" name="browser" id="br_none" value="None" class="ua-option">
+                <label for="br_none" class="ua-label" id="lbl_br_none">None</label>
+
+                <input type="radio" name="browser" id="br_chrome" value="Chrome" class="ua-option">
+                <label for="br_chrome" class="ua-label" id="lbl_br_chrome">Chrome</label>
+
+                <input type="radio" name="browser" id="br_firefox" value="Firefox" class="ua-option">
+                <label for="br_firefox" class="ua-label" id="lbl_br_firefox">Firefox</label>
+                
+                <input type="radio" name="browser" id="br_edge" value="Edge" class="ua-option">
+                <label for="br_edge" class="ua-label" id="lbl_br_edge">Edge</label>
+
+                <input type="radio" name="browser" id="br_safari" value="Safari" class="ua-option">
+                <label for="br_safari" class="ua-label" id="lbl_br_safari">Safari</label>
+
+                <input type="radio" name="browser" id="br_opera" value="Opera" class="ua-option">
+                <label for="br_opera" class="ua-label" id="lbl_br_opera">Opera</label>
+            </div>
+        </div>
+
+        <div id="inAppSection">
+            <h3 class="text-[11px] font-bold text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-1 mt-4"><i class="ph-fill ph-app-window text-fuchsia-400 text-lg"></i> BASE SOCIAL MEDIA</h3>
+            <div class="ua-grid">
+                <input type="radio" name="inapp" id="app_none" value="None" class="ua-option" checked>
+                <label for="app_none" class="ua-label">None</label>
+
+                <input type="radio" name="inapp" id="app_fb" value="Facebook" class="ua-option">
+                <label for="app_fb" class="ua-label"><i class="ph-fill ph-facebook-logo"></i> Facebook</label>
+
+                <input type="radio" name="inapp" id="app_ig" value="Instagram" class="ua-option">
+                <label for="app_ig" class="ua-label"><i class="ph-fill ph-instagram-logo"></i> Instagram</label>
+
+                <input type="radio" name="inapp" id="app_tt" value="TikTok" class="ua-option">
+                <label for="app_tt" class="ua-label"><i class="ph-fill ph-tiktok-logo"></i> TikTok</label>
+
+                <input type="radio" name="inapp" id="app_tw" value="Twitter" class="ua-option">
+                <label for="app_tw" class="ua-label"><i class="ph-fill ph-twitter-logo"></i> Twitter/X</label>
+
+                <input type="radio" name="inapp" id="app_in" value="LinkedIn" class="ua-option">
+                <label for="app_in" class="ua-label"><i class="ph-fill ph-linkedin-logo"></i> LinkedIn</label>
+
+                <input type="radio" name="inapp" id="app_sc" value="Snapchat" class="ua-option">
+                <label for="app_sc" class="ua-label"><i class="ph-fill ph-snapchat-logo"></i> Snapchat</label>
+                
+                <input type="radio" name="inapp" id="app_tg" value="Telegram" class="ua-option">
+                <label for="app_tg" class="ua-label"><i class="ph-fill ph-telegram-logo"></i> Telegram</label>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-[11px] font-bold text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-1 mt-4"><i class="ph-fill ph-globe-hemisphere-west text-cyan-400 text-lg"></i> TARGET COUNTRY</h3>
+            <div class="ua-grid">
+                <input type="radio" name="country" id="c_us" value="en-US" class="ua-option" checked>
+                <label for="c_us" class="ua-label">🇺🇸 United States</label>
+
+                <input type="radio" name="country" id="c_uk" value="en-GB" class="ua-option">
+                <label for="c_uk" class="ua-label">🇬🇧 United Kingdom</label>
+                
+                <input type="radio" name="country" id="c_ca" value="en-CA" class="ua-option">
+                <label for="c_ca" class="ua-label">🇨🇦 Canada</label>
+
+                <input type="radio" name="country" id="c_au" value="en-AU" class="ua-option">
+                <label for="c_au" class="ua-label">🇦🇺 Australia</label>
+
+                <input type="radio" name="country" id="c_de" value="de-DE" class="ua-option">
+                <label for="c_de" class="ua-label">🇩🇪 Germany</label>
+                
+                <input type="radio" name="country" id="c_nz" value="en-NZ" class="ua-option">
+                <label for="c_nz" class="ua-label">🇳🇿 New Zealand</label>
+
+                <input type="radio" name="country" id="c_nl" value="nl-NL" class="ua-option">
+                <label for="c_nl" class="ua-label">🇳🇱 Nederland</label>
+
+                <input type="radio" name="country" id="c_dk" value="da-DK" class="ua-option">
+                <label for="c_dk" class="ua-label">🇩🇰 Denmark</label>
+
+                <input type="radio" name="country" id="c_ch" value="de-CH" class="ua-option">
+                <label for="c_ch" class="ua-label">🇨🇭 Switzerland</label>
+
+                <input type="radio" name="country" id="c_no" value="nb-NO" class="ua-option">
+                <label for="c_no" class="ua-label">🇳🇴 Norway</label>
+
+                <input type="radio" name="country" id="c_se" value="sv-SE" class="ua-option">
+                <label for="c_se" class="ua-label">🇸🇪 Sweden</label>
+
+                <input type="radio" name="country" id="c_fi" value="fi-FI" class="ua-option">
+                <label for="c_fi" class="ua-label">🇫🇮 Finland</label>
+
+                <input type="radio" name="country" id="c_at" value="de-AT" class="ua-option">
+                <label for="c_at" class="ua-label">🇦🇹 Austria</label>
+
+                <input type="radio" name="country" id="c_be" value="nl-BE" class="ua-option">
+                <label for="c_be" class="ua-label">🇧🇪 Belgium</label>
+
+                <input type="radio" name="country" id="c_ie" value="en-IE" class="ua-option">
+                <label for="c_ie" class="ua-label">🇮🇪 Ireland</label>
+
+                <input type="radio" name="country" id="c_fr" value="fr-FR" class="ua-option">
+                <label for="c_fr" class="ua-label">🇫🇷 France</label>
+
+                <input type="radio" name="country" id="c_pl" value="pl-PL" class="ua-option">
+                <label for="c_pl" class="ua-label">🇵🇱 Poland</label>
+            </div>
+        </div>
+
+        <div class="mt-6 border-t border-white/10 pt-6">
+            <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-widest mb-2">GENERATION QUANTITY (MAX 10,000)</label>
+            <input type="number" id="uaQty" value="10" min="1" max="10000" class="w-full bg-[#020617]/50 border border-emerald-500/20 text-white font-mono rounded-xl px-5 py-4 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition-all text-sm mb-5 shadow-inner">
+            
+            <button onclick="generateUAs()" class="w-full py-4 rounded-xl text-white font-extrabold text-[15px] transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-600 animate-gradient-x border border-emerald-400/30 hover:scale-[1.02]">
+                <i class="ph-bold ph-lightning text-xl"></i> Generate User-Agent
+            </button>
+        </div>
+
+    </div>
+
+    <div class="w-full lg:w-[55%] glass-panel flex flex-col relative overflow-hidden" style="min-height: 700px;">
+        <div class="px-6 py-5 border-b border-white/10 flex justify-between items-center bg-[#0f172a]/80 shrink-0">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2 uppercase tracking-widest"><i class="ph-bold ph-terminal-window text-emerald-400 text-lg"></i> Output List (<span id="resCount" class="text-emerald-400 font-black">0</span>)</h2>
+            <button onclick="copyAll()" id="copyAllBtn" class="bg-gradient-to-r from-slate-800 to-slate-700 hover:from-emerald-600 hover:to-teal-500 text-white transition-all flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-lg hidden border border-white/10 hover:border-transparent shadow-lg">
+                <i class="ph-bold ph-copy-all text-lg"></i> Copy All
+            </button>
+        </div>
+        
+        <div class="relative flex-grow p-4 md:p-6 overflow-hidden flex flex-col z-10">
+            <div id="emptyState" class="h-full flex flex-col items-center justify-center text-slate-400 my-auto">
+                <div class="w-16 h-16 mb-5 relative flex items-center justify-center">
+                    <div class="absolute inset-0 border-4 border-emerald-500/20 rounded-full animate-ping"></div>
+                    <i class="ph-duotone ph-fingerprint text-5xl text-emerald-400"></i>
+                </div>
+                <p class="text-sm font-semibold tracking-wide">Select parameters and generate secure user agents...</p>
+            </div>
+            
+            <div id="outputContainer" class="flex-grow overflow-y-auto space-y-3 pr-2 hidden scroll-smooth">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateUI() {
+            const device = document.querySelector('input[name="device"]:checked').value;
+            const brandSection = document.getElementById('brandSection');
+            const inAppSection = document.getElementById('inAppSection');
+            
+            const lblAuto = document.getElementById('lbl_br_auto');
+            const lblNone = document.getElementById('lbl_br_none');
+            const lblChrome = document.getElementById('lbl_br_chrome');
+            const lblFirefox = document.getElementById('lbl_br_firefox');
+            const lblEdge = document.getElementById('lbl_br_edge');
+            const lblSafari = document.getElementById('lbl_br_safari');
+            const lblOpera = document.getElementById('lbl_br_opera');
+
+            [lblAuto, lblNone, lblChrome, lblFirefox, lblEdge, lblSafari, lblOpera].forEach(el => {
+                if(el) el.style.display = 'none';
+            });
+
+            if (device === 'Windows' || device === 'Mac') {
+                inAppSection.style.display = 'none';
+                document.getElementById('app_none').checked = true;
+            } else {
+                inAppSection.style.display = 'block';
+            }
+
+            if (device === 'Android') {
+                brandSection.style.display = 'block';
+                [lblNone, lblChrome, lblFirefox, lblEdge, lblOpera].forEach(el => el.style.display = 'inline-flex');
+                if(document.getElementById('br_safari').checked || document.getElementById('br_auto').checked) {
+                    document.getElementById('br_chrome').checked = true;
+                }
+            } else if (device === 'iPhone' || device === 'iPad' || device === 'Mac') {
+                brandSection.style.display = 'none';
+                [lblNone, lblSafari].forEach(el => el.style.display = 'inline-flex');
+                document.getElementById('br_safari').checked = true;
+            } else if (device === 'Windows') {
+                brandSection.style.display = 'none';
+                [lblNone, lblChrome, lblFirefox, lblEdge, lblOpera].forEach(el => el.style.display = 'inline-flex');
+                if(document.getElementById('br_safari').checked || document.getElementById('br_auto').checked) {
+                    document.getElementById('br_chrome').checked = true;
+                }
+            } else if (device === 'Random Mix') {
+                brandSection.style.display = 'block';
+                [lblAuto, lblNone, lblChrome, lblFirefox, lblEdge, lblSafari, lblOpera].forEach(el => el.style.display = 'inline-flex');
+                document.getElementById('br_auto').checked = true;
             }
         }
 
-        function generateUAs() {
-            const qtyInput = document.getElementById('uaQty');
-            const qty = Math.min(10000, Math.max(1, parseInt(qtyInput.value, 10) || 10));
-            qtyInput.value = qty;
+        window.onload = updateUI;
 
+        const browserRadios = document.querySelectorAll('input[name="browser"]');
+        const inappRadios = document.querySelectorAll('input[name="inapp"]');
+
+        browserRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value !== 'None') document.getElementById('app_none').checked = true;
+            });
+        });
+
+        inappRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value !== 'None') document.getElementById('br_none').checked = true;
+            });
+        });
+
+        const ANDROID_MODELS = [
+            { brand: 'Samsung', model: 'SM-S948B' }, { brand: 'Samsung', model: 'SM-S938B' },
+            { brand: 'Google', model: 'Pixel 10 Pro' }, { brand: 'Google', model: 'Pixel 9 Pro XL' },
+            { brand: 'Motorola', model: 'motorola edge 50 ultra' }
+        ];
+
+        const IPHONE_MODELS = ['iPhone17,1', 'iPhone17,2', 'iPhone16,1', 'iPhone15,4'];
+
+        // UPDATED: Device/OS versions
+        const ANDROID_VERSIONS = ['17', '16', '15', '14'];
+        const APPLE_VERSIONS = ['18.5', '26.0', '26.5', '27.0'];
+
+        // UPDATED: App versions
+        const APP_VERSIONS = {
+            'Facebook_Android': '590.0.0.48.82', 'Facebook_iOS': '495.0.0.38.70',
+            'Instagram': '362.0.0.21.90', 'TikTok': '37.4.2',
+            'Twitter': '10.74.0', 'LinkedIn_Android': '4.1.985',
+            'LinkedIn_iOS': '9.28.5120', 'Snapchat': '13.18.0.42',
+            'Telegram': '11.5.2'
+        };
+
+        const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        function generateIOSBuild() {
+            return `15E148`; 
+        }
+
+        function generateAndroidBuild() {
+            const prefixes = ['UP1A', 'TP1A', 'SP1A', 'AP3A'];
+            return `${rand(prefixes)}.${randInt(24, 26)}${String(randInt(1, 12)).padStart(2, '0')}${String(randInt(1, 28)).padStart(2, '0')}.${String(randInt(1, 999)).padStart(3, '0')}`;
+        }
+
+        function generateUAs() {
+            const qty = parseInt(document.getElementById('uaQty').value) || 10;
             const deviceSelection = document.querySelector('input[name="device"]:checked').value;
-            const browser = document.querySelector('input[name="browser"]:checked').value;
+            let browser = document.querySelector('input[name="browser"]:checked').value;
             const inapp = document.querySelector('input[name="inapp"]:checked').value;
-            const geoValue = document.querySelector('input[name="country"]:checked').value;
-            const geoUnder = geoValue.replace('-', '_');
+            const geoValue = document.querySelector('input[name="country"]:checked').value; 
+            const geoUnder = geoValue.replace('-', '_'); 
 
             const generatedUAs = [];
             const mixDeviceTypes = ['Android', 'iPhone', 'Windows', 'Mac'];
 
-            for (let i = 0; i < qty; i++) {
-                let ua = '';
+            for(let i=0; i<qty; i++) {
+                let ua = "";
 
                 let currentDevice = deviceSelection;
                 if (deviceSelection === 'Random Mix') currentDevice = rand(mixDeviceTypes);
@@ -61,149 +466,137 @@ function escapeHtml(str) {
                     else if (currentDevice === 'Windows') currentBrowser = 'Edge';
                 }
 
-                if (currentBrowser === 'None' && inapp === 'None') {
+                if(currentBrowser === 'None' && inapp === 'None') {
                     currentBrowser = (currentDevice === 'iPhone' || currentDevice === 'Mac' || currentDevice === 'iPad') ? 'Safari' : 'Chrome';
                 }
 
-                const isGeneric = Math.random() > 0.5;
+                let isGeneric = Math.random() > 0.5;
 
                 if (currentDevice === 'Android') {
-                    const selBrand = document.querySelector('input[name="brand"]:checked').value;
-                    const currentBrand = selBrand === 'Random' ? rand(['Samsung', 'Google', 'Motorola']) : selBrand;
-
+                    let selBrand = document.querySelector('input[name="brand"]:checked').value;
+                    let currentBrand = selBrand === 'Random' ? rand(['Samsung', 'Google', 'Motorola']) : selBrand;
+                    
                     let availableModels = ANDROID_MODELS.filter(m => m.brand === currentBrand);
                     if (availableModels.length === 0) availableModels = ANDROID_MODELS.filter(m => m.brand === 'Samsung');
-
-                    const hw = rand(availableModels).model;
-                    const androidOsVer = rand(ANDROID_VERSIONS);
-
-                    if (currentBrowser === 'Chrome' || currentBrowser === 'None') {
-                        const chromeV = rand(['152', '153', '154', '155']);
-                        const chromeFull = isGeneric ? `${chromeV}.0.0.0` : `${chromeV}.0.${randInt(7500, 8100)}.${randInt(10, 150)}`;
-                        ua = isGeneric
-                            ? `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeFull} Mobile Safari/537.36`
-                            : `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeFull} Mobile Safari/537.36`;
+                    
+                    let hw = rand(availableModels).model;
+                    let androidOsVer = rand(ANDROID_VERSIONS); 
+                    
+                    // UPDATED: Browser versions (Android)
+                    if (currentBrowser === 'Chrome') {
+                        const chromeV = rand(['153', '154', '155', '156']);
+                        const chromeFull = isGeneric ? `${chromeV}.0.0.0` : `${chromeV}.0.${randInt(7600,8200)}.${randInt(10,160)}`;
+                        if (isGeneric) {
+                            ua = `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeFull} Mobile Safari/537.36`;
+                        } else {
+                            ua = `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeFull} Mobile Safari/537.36`;
+                        }
                     } else if (currentBrowser === 'Edge') {
-                        const baseEdge = rand(['152', '153', '154', '155']);
-                        const edgeV = isGeneric
-                            ? `${baseEdge}.0.0.0`
-                            : `${baseEdge}.0.${randInt(7000, 8500)}.${randInt(10, 150)}`;
-                        const osPart = isGeneric ? 'Android 10; K' : `Android ${androidOsVer}; ${hw}`;
-                        ua = `Mozilla/5.0 (Linux; ${osPart}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${edgeV} Mobile Safari/537.36 EdgA/${edgeV}`;
+                        const baseEdge = rand(['153', '154', '155', '156']);
+                        if (isGeneric) {
+                            const edgeV = `${baseEdge}.0.0.0`;
+                            ua = `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${edgeV} Mobile Safari/537.36 EdgA/${edgeV}`;
+                        } else {
+                            const edgeV = `${baseEdge}.0.${randInt(7600, 8600)}.${randInt(10, 160)}`;
+                            ua = `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${edgeV} Mobile Safari/537.36 EdgA/${edgeV}`;
+                        }
                     } else if (currentBrowser === 'Firefox') {
-                        const ff = `${rand(['153', '154', '155', '156'])}.0`;
+                        const ff = rand(['155', '156', '157', '158']) + '.0';
                         ua = `Mozilla/5.0 (Android ${androidOsVer}; Mobile; rv:${ff}) Gecko/${ff} Firefox/${ff}`;
                     } else if (currentBrowser === 'Opera') {
-                        const opChrome = `${rand(['152', '153', '154', '155'])}.0.${randInt(7500, 8500)}.${randInt(10, 99)}`;
-                        const oprVer = `99.6.${randInt(2000, 2999)}.${randInt(1000, 3999)}`;
+                        const opChrome = `${rand(['153','154','155','156'])}.0.${randInt(7600,8600)}.${randInt(10,99)}`;
+                        const oprVer = `101.6.${randInt(2000,2999)}.${randInt(1000,3999)}`;
                         ua = `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${opChrome} Mobile Safari/537.36 OPR/${oprVer}`;
-                    } else {
-                        ua = `Mozilla/5.0 (Linux; Android ${androidOsVer}; ${hw}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36`;
                     }
+
                 } else if (currentDevice === 'iPhone' || currentDevice === 'iPad' || currentDevice === 'Mac') {
-                    const appleVer = rand(APPLE_VERSIONS);
-                    const appleVerUnder = appleVer.replace('.', '_');
+                    const appleVer = rand(APPLE_VERSIONS); 
+                    const appleVerUnder = appleVer.replace('.', '_'); 
                     const safBuild = generateIOSBuild();
 
                     if (currentDevice === 'iPhone') {
                         const base = `iPhone; CPU iPhone OS ${appleVerUnder} like Mac OS X`;
-                        if (currentBrowser === 'Chrome') {
-                            ua = `Mozilla/5.0 (${base}) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/${rand(['152', '153', '154', '155'])}.0.${randInt(7500, 8100)}.${randInt(10, 150)} Mobile/${safBuild} Safari/604.1`;
-                        } else {
+                        if (currentBrowser === 'Safari') {
                             ua = `Mozilla/5.0 (${base}) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${appleVer} Mobile/${safBuild} Safari/604.1`;
+                        } else if (currentBrowser === 'Chrome') {
+                            ua = `Mozilla/5.0 (${base}) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/${rand(['153','154','155','156'])}.0.${randInt(7600,8200)}.${randInt(10,160)} Mobile/${safBuild} Safari/604.1`;
                         }
                     } else if (currentDevice === 'iPad') {
                         const base = `iPad; CPU OS ${appleVerUnder} like Mac OS X`;
-                        if (currentBrowser === 'Chrome') {
-                            ua = `Mozilla/5.0 (${base}) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/${rand(['152', '153', '154', '155'])}.0.${randInt(7500, 8100)}.${randInt(10, 150)} Mobile/${safBuild} Safari/604.1`;
-                        } else {
+                        if (currentBrowser === 'Safari') {
                             ua = `Mozilla/5.0 (${base}) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${appleVer} Mobile/${safBuild} Safari/604.1`;
+                        } else if (currentBrowser === 'Chrome') {
+                            ua = `Mozilla/5.0 (${base}) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/${rand(['153','154','155','156'])}.0.${randInt(7600,8200)}.${randInt(10,160)} Mobile/${safBuild} Safari/604.1`;
                         }
-                    } else {
+                    } else if (currentDevice === 'Mac') {
                         const base = `Macintosh; Intel Mac OS X 10_15_7`;
-                        if (currentBrowser === 'Chrome') {
-                            ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${rand(['152', '153', '154', '155'])}.0.0.0 Safari/537.36`;
-                        } else {
+                        if (currentBrowser === 'Safari') {
                             ua = `Mozilla/5.0 (${base}) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${appleVer} Safari/605.1.15`;
+                        } else if (currentBrowser === 'Chrome') {
+                            ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${rand(['153','154','155','156'])}.0.0.0 Safari/537.36`;
                         }
                     }
+
                 } else if (currentDevice === 'Windows') {
                     const base = `Windows NT 10.0; Win64; x64`;
-                    const winVer = `${rand(['152', '153', '154', '155'])}.0.0.0`;
-
-                    if (currentBrowser === 'Edge') {
+                    const winVer = rand(['153', '154', '155', '156']) + '.0.0.0'; 
+                    
+                    if (currentBrowser === 'Chrome' || currentBrowser === 'Safari') {
+                        ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36`;
+                    } else if (currentBrowser === 'Edge') {
                         ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36 Edg/${winVer}`;
                     } else if (currentBrowser === 'Firefox') {
-                        const ff = `${rand(['154', '155', '156', '157'])}.0`;
+                        const ff = rand(['155', '156', '157', '158']) + '.0';
                         ua = `Mozilla/5.0 (${base}; rv:${ff}) Gecko/20100101 Firefox/${ff}`;
                     } else if (currentBrowser === 'Opera') {
-                        ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36 OPR/136.0.0.0`;
-                    } else {
-                        ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36`;
+                        ua = `Mozilla/5.0 (${base}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${winVer} Safari/537.36 OPR/138.0.0.0`;
                     }
                 }
 
-                if (inapp !== 'None' && (currentDevice === 'Android' || currentDevice === 'iPhone' || currentDevice === 'iPad')) {
-                    ua += buildInAppSuffix(inapp, currentDevice, geoValue, geoUnder);
+                if (inapp !== 'None') {
+                    let appString = "";
+                    if (currentDevice === 'Android') {
+                        if (inapp === 'Facebook') appString = ` [FBAN/FB4A;FBAV/${APP_VERSIONS.Facebook_Android};FBBV/${randInt(500000000,850000000)};FBLC/${geoUnder};FBPN/com.facebook.katana;]`;
+                        else if (inapp === 'Instagram') appString = ` Instagram ${APP_VERSIONS.Instagram} Android (${geoUnder})`;
+                        else if (inapp === 'TikTok') appString = ` musical_ly_${APP_VERSIONS.TikTok} JsSdk/2.0`;
+                        else if (inapp === 'Twitter') appString = ` TwitterAndroid/${APP_VERSIONS.Twitter}`;
+                        else if (inapp === 'LinkedIn') appString = ` LinkedInApp/${APP_VERSIONS.LinkedIn_Android}`;
+                        else if (inapp === 'Snapchat') appString = ` Snapchat/${APP_VERSIONS.Snapchat}`;
+                        else if (inapp === 'Telegram') appString = ` Telegram-Android/${APP_VERSIONS.Telegram}`;
+                    } else {
+                        if (inapp === 'Facebook') appString = ` [FBAN/FBIOS;FBAV/${APP_VERSIONS.Facebook_iOS};FBLC/${geoUnder};]`;
+                        else if (inapp === 'LinkedIn') appString = ` LinkedInApp/${APP_VERSIONS.LinkedIn_iOS}`;
+                        else if (inapp === 'Snapchat') appString = ` Snapchat/${APP_VERSIONS.Snapchat}`;
+                    }
+                    if (!ua) ua = `Mozilla/5.0 (${currentDevice}; ${geoValue})`;
+                    ua += appString;
                 }
 
-                generatedUAs.push({ device: currentDevice, browser: currentBrowser, inapp, ua });
+                generatedUAs.push(ua);
             }
 
-            renderUAs(generatedUAs);
-        }
-
-        function renderUAs(items) {
-            const emptyState = document.getElementById('emptyState');
-            const container = document.getElementById('outputContainer');
-            const countEl = document.getElementById('resCount');
+            const out = document.getElementById('outputContainer');
+            const empty = document.getElementById('emptyState');
             const copyAllBtn = document.getElementById('copyAllBtn');
+            document.getElementById('resCount').textContent = generatedUAs.length;
 
-            countEl.textContent = items.length;
-            emptyState.classList.add('hidden');
-            container.classList.remove('hidden');
+            empty.classList.add('hidden');
+            out.classList.remove('hidden');
             copyAllBtn.classList.remove('hidden');
 
-            container.innerHTML = items.map((item, idx) => `
+            out.innerHTML = generatedUAs.map((u, idx) => `
                 <div class="ua-list-item animate-fade-up">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                            <span>#${idx + 1}</span>
-                            <span class="text-slate-500">•</span>
-                            <span class="text-blue-400">${escapeHtml(item.device)}</span>
-                            <span class="text-slate-500">•</span>
-                            <span class="text-slate-300">${escapeHtml(item.browser)}</span>
-                            ${item.inapp !== 'None' ? `<span class="text-fuchsia-400">• ${escapeHtml(item.inapp)}</span>` : ''}
-                        </div>
-                        <code class="block font-mono text-xs text-slate-200 break-all select-all">${escapeHtml(item.ua)}</code>
-                    </div>
-                    <button type="button" onclick="copyText(this, decodeURIComponent('${encodeURIComponent(item.ua)}'))" class="shrink-0 bg-slate-800 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg border border-white/10 transition flex items-center gap-1.5">
-                        <i class="ph-bold ph-copy"></i> Copy
-                    </button>
+                    <span class="font-mono text-xs text-slate-200 break-all">${idx + 1}. ${u.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                    <button onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(u)}'))" class="bg-slate-800 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg shrink-0">Copy</button>
                 </div>
             `).join('');
 
-            window.__lastGeneratedUAs = items.map(x => x.ua).join('\n');
-        }
-
-        async function copyText(btn, text) {
-            try {
-                await navigator.clipboard.writeText(text);
-            } catch {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                ta.remove();
-            }
-            const orig = btn.innerHTML;
-            btn.innerHTML = '<i class="ph-bold ph-check"></i> Copied';
-            setTimeout(() => { btn.innerHTML = orig; }, 1200);
+            window.__uaListText = generatedUAs.join('\n');
         }
 
         function copyAll() {
-            if (!window.__lastGeneratedUAs) return;
-            const btn = document.getElementById('copyAllBtn');
-            copyText(btn, window.__lastGeneratedUAs);
+            if (window.__uaListText) navigator.clipboard.writeText(window.__uaListText);
         }
+    </script>
+</body>
+</html>
